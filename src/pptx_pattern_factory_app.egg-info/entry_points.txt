@@ -1,2 +1,0 @@
-[console_scripts]
-pptx-pattern-factory = pptx_pattern_factory.cli:main
