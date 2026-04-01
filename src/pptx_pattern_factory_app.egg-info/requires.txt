@@ -1,0 +1,7 @@
+google-genai<2,>=1.33
+pydantic<3,>=2.7
+python-pptx<2,>=1.0.2
+streamlit<2,>=1.43
+
+[dev]
+pytest<9,>=8.0

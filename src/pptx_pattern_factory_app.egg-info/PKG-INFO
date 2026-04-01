@@ -1,0 +1,54 @@
+Metadata-Version: 2.4
+Name: pptx-pattern-factory-app
+Version: 0.1.0
+Summary: Local Python app that turns Gemini-generated slide plans into fixed-layout PPTX decks.
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+Requires-Dist: google-genai<2,>=1.33
+Requires-Dist: pydantic<3,>=2.7
+Requires-Dist: python-pptx<2,>=1.0.2
+Requires-Dist: streamlit<2,>=1.43
+Provides-Extra: dev
+Requires-Dist: pytest<9,>=8.0; extra == "dev"
+
+# pptx-pattern-factory-app
+
+GAS を使わずに、`Gemini -> JSON slide plan -> Python renderer -> .pptx` の流れで資料を作るためのローカルアプリです。
+
+## 役割対応
+
+- `prompts\system_prompt_pptx.md` -> 旧 `system prompt_v3.md`
+- `streamlit_app.py` -> 旧 `index.html`
+- `src\pptx_pattern_factory\renderer.py` -> 旧 `コード.gs`
+- `pyproject.toml` -> 実行環境定義
+
+## 使い方
+
+```powershell
+pip install -e .[dev]
+streamlit run .\streamlit_app.py
+```
+
+Gemini API キーはコードへ直書きせず、環境変数で設定します。
+
+```powershell
+$env:GEMINI_API_KEY="your-api-key"
+streamlit run .\streamlit_app.py
+```
+
+`GOOGLE_API_KEY` でも動きますが、推奨は `GEMINI_API_KEY` です。
+
+CLI でも使えます。
+
+```powershell
+python -m pptx_pattern_factory.cli validate .\examples\sample_slide_plan.json
+python -m pptx_pattern_factory.cli render .\examples\sample_slide_plan.json .\outputs\sample.pptx
+python -m pptx_pattern_factory.cli build-prompt --input .\examples\sample_source.txt --output .\outputs\prompt.txt
+```
+
+## 重要な考え方
+
+- AI は `slide plan` を作るだけ
+- Python は fixed layout renderer と validation を担当する
+- 崩れにくさは、pattern ごとの専用描画関数で担保する
+- API キーは source code や JSON に保存しない

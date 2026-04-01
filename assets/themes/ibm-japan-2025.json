@@ -1,0 +1,22 @@
+{
+  "name": "IBM Japan 2025",
+  "theme_name": "ibm-japan-2025",
+  "primary_color": "#0F62FE",
+  "secondary_color": "#E5F6FF",
+  "accent_color": "#161616",
+  "title_background_color": "#E5F6FF",
+  "section_background_color": "#0F62FE",
+  "main_background_color": "#FFFFFF",
+  "closing_background_color": "#FFFFFF",
+  "title_text_color": "#161616",
+  "title_subhead_color": "#525252",
+  "footer_text": "© 2025 IBM Corporation",
+  "footer_text_color": "#6F6F6F",
+  "page_number_color": "#6F6F6F",
+  "font_family": "Arial",
+  "show_title_underline": false,
+  "show_bottom_bar": false,
+  "show_date_on_cover": true,
+  "header_logo_asset": "ibm-logo.png",
+  "closing_logo_asset": "ibm-logo.png"
+}

@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pptx-pattern-factory-app"
+version = "0.1.0"
+description = "Local Python app that turns Gemini-generated slide plans into fixed-layout PPTX decks."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "google-genai>=1.33,<2",
+  "pydantic>=2.7,<3",
+  "python-pptx>=1.0.2,<2",
+  "streamlit>=1.43,<2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0,<9"]
+
+[project.scripts]
+pptx-pattern-factory = "pptx_pattern_factory.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]

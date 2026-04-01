@@ -1,0 +1,31 @@
+{
+  "patterns": [
+    {"id": "title", "required_fields": ["title", "notes"], "optional_fields": ["date", "subhead"]},
+    {"id": "section", "required_fields": ["title", "notes"], "optional_fields": ["sectionNo"]},
+    {"id": "closing", "required_fields": ["title", "notes"], "optional_fields": ["next_actions"]},
+    {"id": "content", "required_fields": ["title", "notes"], "optional_fields": ["subhead", "points", "items", "twoColumn", "columns", "key_message"]},
+    {"id": "agenda", "required_fields": ["title", "items", "notes"], "optional_fields": ["subhead"]},
+    {"id": "compare", "required_fields": ["title", "leftTitle", "rightTitle", "leftItems", "rightItems", "notes"], "optional_fields": ["subhead"]},
+    {"id": "process", "required_fields": ["title", "steps", "notes"], "optional_fields": ["subhead"]},
+    {"id": "processList", "required_fields": ["title", "steps", "notes"], "optional_fields": ["subhead"]},
+    {"id": "timeline", "required_fields": ["title", "notes"], "optional_fields": ["subhead", "milestones", "phases"]},
+    {"id": "diagram", "required_fields": ["title", "lanes", "notes"], "optional_fields": ["subhead"]},
+    {"id": "cycle", "required_fields": ["title", "items", "notes"], "optional_fields": ["subhead", "centerText"]},
+    {"id": "cards", "required_fields": ["title", "items", "notes"], "optional_fields": ["subhead", "columns"]},
+    {"id": "headerCards", "required_fields": ["title", "items", "notes"], "optional_fields": ["subhead", "columns"]},
+    {"id": "table", "required_fields": ["title", "headers", "rows", "notes"], "optional_fields": ["subhead"]},
+    {"id": "progress", "required_fields": ["title", "items", "notes"], "optional_fields": ["subhead"]},
+    {"id": "quote", "required_fields": ["title", "notes"], "optional_fields": ["subhead", "text", "quote", "author", "attribution"]},
+    {"id": "kpi", "required_fields": ["title", "items", "notes"], "optional_fields": ["subhead", "columns"]},
+    {"id": "bulletCards", "required_fields": ["title", "items", "notes"], "optional_fields": ["subhead"]},
+    {"id": "faq", "required_fields": ["title", "items", "notes"], "optional_fields": ["subhead"]},
+    {"id": "statsCompare", "required_fields": ["title", "stats", "notes"], "optional_fields": ["subhead", "leftTitle", "rightTitle"]},
+    {"id": "barCompare", "required_fields": ["title", "stats", "notes"], "optional_fields": ["subhead", "showTrends"]},
+    {"id": "triangle", "required_fields": ["title", "items", "notes"], "optional_fields": ["subhead"]},
+    {"id": "pyramid", "required_fields": ["title", "levels", "notes"], "optional_fields": ["subhead"]},
+    {"id": "flowChart", "required_fields": ["title", "notes"], "optional_fields": ["subhead", "flows", "steps"]},
+    {"id": "stepUp", "required_fields": ["title", "items", "notes"], "optional_fields": ["subhead"]},
+    {"id": "imageText", "required_fields": ["title", "points", "notes"], "optional_fields": ["subhead", "image", "imageCaption", "imagePosition"]},
+    {"id": "issueResults", "required_fields": ["title", "summary", "centralQuestion", "items", "notes"], "optional_fields": ["issueHeader", "resultHeader"]}
+  ]
+}
