@@ -8,6 +8,7 @@ from .gemini_client import generate_slide_plan_json
 from .models import RenderSettings, load_slide_plan
 from .prompting import build_generation_prompt, build_source_bundle, read_text_file
 from .renderer import render_presentation
+from .template_inspector import format_inspection_report, inspect_template_pptx, inspection_as_json
 from .validation import load_manifest, validate_slide_plan
 
 
@@ -41,6 +42,11 @@ def build_parser() -> argparse.ArgumentParser:
     render_parser.add_argument("slide_plan")
     render_parser.add_argument("output")
     render_parser.add_argument("--settings")
+
+    inspect_template_parser = subparsers.add_parser("inspect-template")
+    inspect_template_parser.add_argument("pptx_path")
+    inspect_template_parser.add_argument("--output")
+    inspect_template_parser.add_argument("--format", choices=["markdown", "json"], default="markdown")
 
     return parser
 
@@ -105,6 +111,25 @@ def command_render(args) -> int:
     return 0
 
 
+def command_inspect_template(args) -> int:
+    pptx_path = Path(args.pptx_path)
+    slides = inspect_template_pptx(pptx_path)
+    if args.format == "json":
+        report = inspection_as_json(pptx_path, slides)
+    else:
+        report = format_inspection_report(pptx_path, slides)
+
+    if args.output:
+        output_path = Path(args.output)
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        output_path.write_text(report, encoding="utf-8")
+        print(output_path)
+        return 0
+
+    print(report, end="")
+    return 0
+
+
 def main() -> int:
     parser = build_parser()
     args = parser.parse_args()
@@ -116,6 +141,8 @@ def main() -> int:
         return command_validate(args)
     if args.command == "render":
         return command_render(args)
+    if args.command == "inspect-template":
+        return command_inspect_template(args)
     parser.error(f"Unknown command: {args.command}")
     return 2
 

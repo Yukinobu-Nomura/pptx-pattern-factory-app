@@ -543,8 +543,18 @@ IBM テーマ定義です。
 
 - `assets\templates\*.pptx`
 - `renderer.py`
+- `template_inspector.py`
 
 この方式では、PowerPoint でテンプレを作ってから Python で差し替えるのが本筋です。
+
+追加前には、次の CLI で speaker notes と見えているテキストを先に確認できます。
+
+```powershell
+python -m pptx_pattern_factory.cli inspect-template .\path\to\template.pptx
+```
+
+speaker notes に「どの pattern に足したいか」が書かれていれば、その情報を優先して扱えます。  
+notes が空なら、見えているテキストから近い pattern を推定する補助として使えます。
 
 ## 10. 現時点の課題
 

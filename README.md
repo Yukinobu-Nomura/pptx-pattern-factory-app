@@ -3,7 +3,7 @@
 GAS を使わずに、`Gemini -> JSON slide plan -> Python renderer -> .pptx` の流れで資料を作るためのローカルアプリです。
 
 詳細な内部構造は `docs\architecture.md` を参照してください。
-Git の考え方と大きな改修の進め方は `docs\git-and-migration-guide.md` を参照してください。
+Git の考え方、ブランチ、壊れた時の戻し方は `docs\git-and-migration-guide.md` を参照してください。
 
 ## 役割対応
 
@@ -34,6 +34,7 @@ CLI でも使えます。
 python -m pptx_pattern_factory.cli validate .\examples\sample_slide_plan.json
 python -m pptx_pattern_factory.cli render .\examples\sample_slide_plan.json .\outputs\sample.pptx
 python -m pptx_pattern_factory.cli build-prompt --input .\examples\sample_source.txt --output .\outputs\prompt.txt
+python -m pptx_pattern_factory.cli inspect-template .\assets\templates\ronten-issue-template.pptx
 ```
 
 IBM 向けの見た目は、実テンプレートから抽出した `assets\themes\ibm-japan-2025.json` と
@@ -46,3 +47,4 @@ IBM 向けの見た目は、実テンプレートから抽出した `assets\them
 - Python は fixed layout renderer と validation を担当する
 - 崩れにくさは、pattern ごとの専用描画関数で担保する
 - API キーは source code や JSON に保存しない
+- テンプレ取り込み前には `inspect-template` で speaker notes と見えているテキストを確認できる
