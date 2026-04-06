@@ -39,9 +39,12 @@
 ## 利用可能な type
 
 - `title`
+- `frontSummary`
 - `section`
 - `content`
 - `agenda`
+- `projectOverview`
+- `projectApproach`
 - `compare`
 - `process`
 - `processList`
@@ -69,6 +72,9 @@
 ## type 選択ルール
 
 - アジェンダ / 目次 -> `agenda`
+- 冒頭で結論・承認事項・戦略的意義を1枚で示す -> `frontSummary`
+- プロジェクト全体像 / Goal・How・戦略目標の整理 -> `projectOverview`
+- プロジェクトの進め方 / 2トラックの実行計画 -> `projectApproach`
 - 比較 -> `compare`、`statsCompare`、または `barCompare`
 - プロセス / 手順 -> `process`、`processList`、または `flowChart`
 - タイムライン / ロードマップ -> `timeline`
@@ -95,6 +101,9 @@
 - `issueResults.items`: ちょうど 7 件
 - `issueResults.items[].issue`: 最大 24 文字
 - `issueResults.items[].result`: 最大 180 文字
+- `frontSummary.approvals`: ちょうど 3 件
+- `projectApproach.track1Steps`: ちょうど 5 件
+- `projectApproach.track2Steps`: ちょうど 5 件
 
 ## notes のルール
 

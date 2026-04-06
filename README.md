@@ -43,6 +43,13 @@ IBM preset では `assets\templates\ibm-base-template.pptx` も参照し、
 **slide master / slide layout / theme / media を持つ deck を土台にして** 出力できます。
 その上で、pattern ごとの描画や `issueResults` のテンプレ複製を重ねる構成です。
 
+現在は、元 deck の 1〜4 ページをもとにした次の pattern も使えます。
+
+- `frontSummary`
+- `agenda`（template-clone版）
+- `projectOverview`
+- `projectApproach`
+
 ## 重要な考え方
 
 - AI は `slide plan` を作るだけ

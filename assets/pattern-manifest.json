@@ -1,10 +1,13 @@
 {
   "patterns": [
     {"id": "title", "required_fields": ["title", "notes"], "optional_fields": ["date", "subhead"]},
+    {"id": "frontSummary", "required_fields": ["title", "conclusion", "approvals", "significance", "notes"], "optional_fields": ["metaLine1", "metaLine2", "metaLine3", "conclusionLabel", "proof", "findingsIntro", "findings", "urgency", "decisionLabel", "decisionIntro", "significanceLabel"]},
     {"id": "section", "required_fields": ["title", "notes"], "optional_fields": ["sectionNo"]},
     {"id": "closing", "required_fields": ["title", "notes"], "optional_fields": ["next_actions"]},
     {"id": "content", "required_fields": ["title", "notes"], "optional_fields": ["subhead", "points", "items", "twoColumn", "columns", "key_message"]},
     {"id": "agenda", "required_fields": ["title", "items", "notes"], "optional_fields": ["subhead"]},
+    {"id": "projectOverview", "required_fields": ["title", "lead", "goalHeading", "goalBody", "methodHeading", "methodBody", "objectiveBody", "notes"], "optional_fields": ["goalLabel", "methodLabel", "objectiveLabel"]},
+    {"id": "projectApproach", "required_fields": ["title", "intro", "question1", "question2", "track1Title", "track1Steps", "track2Title", "track2Steps", "notes"], "optional_fields": ["track1StepTags", "track2StepTags"]},
     {"id": "compare", "required_fields": ["title", "leftTitle", "rightTitle", "leftItems", "rightItems", "notes"], "optional_fields": ["subhead"]},
     {"id": "process", "required_fields": ["title", "steps", "notes"], "optional_fields": ["subhead"]},
     {"id": "processList", "required_fields": ["title", "steps", "notes"], "optional_fields": ["subhead"]},

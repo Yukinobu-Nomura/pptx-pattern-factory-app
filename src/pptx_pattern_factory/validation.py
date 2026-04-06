@@ -65,6 +65,14 @@ def validate_slide_plan(plan: SlidePlan, manifest: PatternManifest) -> list[str]
             _check_list_strings(errors, slide_index, "leftItems", payload["leftItems"])
         if isinstance(payload.get("rightItems"), list):
             _check_list_strings(errors, slide_index, "rightItems", payload["rightItems"])
+        if isinstance(payload.get("approvals"), list):
+            _check_list_strings(errors, slide_index, "approvals", payload["approvals"], limit=140)
+        if isinstance(payload.get("findings"), list):
+            _check_list_strings(errors, slide_index, "findings", payload["findings"], limit=110)
+        if isinstance(payload.get("track1Steps"), list):
+            _check_list_strings(errors, slide_index, "track1Steps", payload["track1Steps"], limit=40)
+        if isinstance(payload.get("track2Steps"), list):
+            _check_list_strings(errors, slide_index, "track2Steps", payload["track2Steps"], limit=40)
         if slide_type == "issueResults":
             items = payload.get("items", [])
             if len(items) != 7:
@@ -93,6 +101,23 @@ def validate_slide_plan(plan: SlidePlan, manifest: PatternManifest) -> list[str]
 
         if slide_type == "agenda" and not payload.get("items"):
             errors.append(f"Slide {slide_index} agenda must include items.")
+        if slide_type == "frontSummary":
+            if len(payload.get("approvals", [])) != 3:
+                errors.append(f"Slide {slide_index} frontSummary must contain exactly 3 approvals.")
+            if len(payload.get("findings", [])) > 3:
+                errors.append(f"Slide {slide_index} frontSummary supports up to 3 findings.")
+        if slide_type == "projectOverview":
+            for field_name in ["lead", "goalHeading", "goalBody", "methodHeading", "methodBody", "objectiveBody"]:
+                value = str(payload.get(field_name, "")).strip()
+                if not value:
+                    continue
+                if len(value) > 240:
+                    errors.append(f"Slide {slide_index} {slide_type} field '{field_name}' exceeds 240 chars.")
+        if slide_type == "projectApproach":
+            if len(payload.get("track1Steps", [])) != 5:
+                errors.append(f"Slide {slide_index} projectApproach track1Steps must contain exactly 5 items.")
+            if len(payload.get("track2Steps", [])) != 5:
+                errors.append(f"Slide {slide_index} projectApproach track2Steps must contain exactly 5 items.")
         if slide_type == "triangle" and len(payload.get("items", [])) != 3:
             errors.append(f"Slide {slide_index} triangle must contain exactly 3 items.")
         if slide_type == "cycle" and len(payload.get("items", [])) != 4:

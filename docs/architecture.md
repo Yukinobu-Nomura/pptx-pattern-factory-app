@@ -169,6 +169,7 @@ Gemini が返すのは文章ではなく、次のような構造化 JSON です�
 
 例:
 
+- 冒頭サマリーなら `frontSummary`
 - 比較なら `compare`
 - KPI なら `kpi`
 - FAQ なら `faq`
@@ -182,7 +183,10 @@ Gemini が返すのは文章ではなく、次のような構造化 JSON です�
 
 ここで `slide.type` を見て、
 
+- `frontSummary` なら `_render_front_summary()`
 - `content` なら `_render_content()`
+- `projectOverview` なら `_render_project_overview()`
+- `projectApproach` なら `_render_project_approach()`
 - `timeline` なら `_render_timeline()`
 - `issueResults` なら `_render_issue_results()`
 
@@ -448,6 +452,7 @@ JSON の安全確認です。
 - 固定レイアウト pattern の描画
 - theme 適用
 - `issueResults` のテンプレ複製描画
+- 1〜4ページ由来の template-clone 描画（`frontSummary`, `agenda`, `projectOverview`, `projectApproach`）
 
 ### `src\pptx_pattern_factory\presets.py`
 
