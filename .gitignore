@@ -19,6 +19,7 @@ env/
 
 # Generated outputs
 outputs/
+backups/
 
 # OS / editor
 .DS_Store

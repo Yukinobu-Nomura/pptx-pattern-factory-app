@@ -96,6 +96,12 @@ class SlidePlan(BaseModel):
 
 class RenderSettings(BaseModel):
     theme_name: str = "custom"
+    base_template_path: str | None = None
+    template_title_layout_index: int = 2
+    template_section_layout_index: int = 10
+    template_main_layout_index: int = 16
+    template_closing_layout_index: int = 20
+    template_canvas_layout_index: int = 17
     primary_color: str = "#1A73E8"
     secondary_color: str = "#EAF2FF"
     accent_color: str = "#0F172A"

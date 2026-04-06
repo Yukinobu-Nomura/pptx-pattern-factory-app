@@ -9,7 +9,7 @@ from pathlib import Path
 
 from pptx import Presentation
 from pptx.dml.color import RGBColor
-from pptx.enum.shapes import MSO_CONNECTOR, MSO_SHAPE, MSO_SHAPE_TYPE
+from pptx.enum.shapes import MSO_CONNECTOR, MSO_SHAPE, MSO_SHAPE_TYPE, PP_PLACEHOLDER
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.util import Inches, Pt
 
@@ -32,15 +32,14 @@ class FixedPatternRenderer:
         self.settings = settings
         self._temp_dir = Path(tempfile.mkdtemp(prefix="pptx-pattern-factory-"))
         self._template_presentations: dict[str, Presentation] = {}
+        self._base_template_path = self._resolve_template_path(self.settings.base_template_path)
 
     def render(self, plan: SlidePlan, output_path: Path) -> Path:
-        prs = Presentation()
-        prs.slide_width = SLIDE_W
-        prs.slide_height = SLIDE_H
+        prs = self._create_presentation()
 
         body_page_no = 0
         for slide_spec in plan.slides:
-            slide = prs.slides.add_slide(prs.slide_layouts[6])
+            slide = prs.slides.add_slide(self._select_slide_layout(prs, slide_spec.type))
             if slide_spec.type not in {"title", "closing"}:
                 body_page_no += 1
             self._render_slide(slide, slide_spec.model_dump(), body_page_no)
@@ -50,6 +49,35 @@ class FixedPatternRenderer:
         output_path.parent.mkdir(parents=True, exist_ok=True)
         prs.save(str(output_path))
         return output_path
+
+    def _create_presentation(self) -> Presentation:
+        if self._base_template_path is None:
+            prs = Presentation()
+            prs.slide_width = SLIDE_W
+            prs.slide_height = SLIDE_H
+            return prs
+
+        prs = Presentation(str(self._base_template_path))
+        self._remove_all_slides(prs)
+        return prs
+
+    def _select_slide_layout(self, prs: Presentation, slide_type: str):
+        if self._base_template_path is None:
+            return prs.slide_layouts[6]
+
+        layout_index = self.settings.template_main_layout_index
+        if slide_type == "title":
+            layout_index = self.settings.template_title_layout_index
+        elif slide_type == "section":
+            layout_index = self.settings.template_section_layout_index
+        elif slide_type == "closing":
+            layout_index = self.settings.template_closing_layout_index
+        elif slide_type == "issueResults":
+            layout_index = self.settings.template_canvas_layout_index
+
+        if layout_index < 0 or layout_index >= len(prs.slide_layouts):
+            raise ValueError(f"Template layout index out of range: {layout_index}")
+        return prs.slide_layouts[layout_index]
 
     def _render_slide(self, slide, data: dict, page_no: int) -> None:
         slide_type = data["type"]
@@ -66,9 +94,12 @@ class FixedPatternRenderer:
             self._render_issue_results(slide, data)
             return
 
-        self._apply_background(slide, self.settings.main_bg_path, self.settings.main_background_color)
-        self._draw_header(slide, data.get("title", ""), data.get("subhead"))
-        self._draw_footer(slide, page_no)
+        if self._base_template_path is not None:
+            self._apply_template_chrome(slide, data.get("title", ""), page_no)
+        else:
+            self._apply_background(slide, self.settings.main_bg_path, self.settings.main_background_color)
+            self._draw_header(slide, data.get("title", ""), data.get("subhead"))
+            self._draw_footer(slide, page_no)
 
         handlers = {
             "content": self._render_content,
@@ -101,6 +132,9 @@ class FixedPatternRenderer:
         handler(slide, data)
 
     def _render_title(self, slide, data: dict) -> None:
+        if self._base_template_path is not None:
+            self._render_template_title(slide, data)
+            return
         self._apply_background(slide, self.settings.title_bg_path, self.settings.title_background_color)
         self._add_logo(slide, self.settings.header_logo_path, Inches(0.6), Inches(0.5), Inches(1.2), Inches(0.8))
         self._add_textbox(
@@ -139,6 +173,9 @@ class FixedPatternRenderer:
             )
 
     def _render_section(self, slide, data: dict, page_no: int) -> None:
+        if self._base_template_path is not None:
+            self._render_template_section(slide, data, page_no)
+            return
         self._apply_background(slide, self.settings.section_bg_path, self.settings.section_background_color)
         badge = slide.shapes.add_shape(MSO_SHAPE.OVAL, Inches(0.8), Inches(1.4), Inches(1.1), Inches(1.1))
         badge.fill.solid()
@@ -158,6 +195,9 @@ class FixedPatternRenderer:
         )
 
     def _render_closing(self, slide, data: dict) -> None:
+        if self._base_template_path is not None:
+            self._render_template_closing(slide, data)
+            return
         self._apply_background(slide, self.settings.closing_bg_path, self.settings.closing_background_color)
         self._add_logo(slide, self.settings.closing_logo_path or self.settings.header_logo_path, Inches(12.0), Inches(0.3), Inches(0.9), Inches(0.5))
         self._add_textbox(
@@ -603,6 +643,66 @@ class FixedPatternRenderer:
         self._add_textbox(slide, Inches(0.3), Inches(7.0), Inches(10.8), Inches(0.2), [footer], 10, self.settings.footer_text_color)
         self._add_textbox(slide, Inches(12.7), Inches(7.0), Inches(0.25), Inches(0.2), [str(page_no)], 10, self.settings.page_number_color, align=PP_ALIGN.RIGHT)
 
+    def _apply_template_chrome(self, slide, title: str, page_no: int) -> None:
+        self._set_title_placeholder_text(slide, title)
+        self._set_placeholder_text(slide, PP_PLACEHOLDER.FOOTER, self.settings.footer_text or "Generated by PPTX Pattern Factory")
+        self._set_placeholder_text(slide, PP_PLACEHOLDER.SLIDE_NUMBER, str(page_no))
+
+    def _render_template_title(self, slide, data: dict) -> None:
+        self._set_title_placeholder_text(slide, data.get("title", "Untitled Presentation"))
+        body_placeholders = self._find_body_placeholders(slide)
+        values: list[str] = []
+        if data.get("subhead"):
+            values.append(str(data["subhead"]))
+        if self.settings.show_date_on_cover:
+            values.append(str(data.get("date", "2026.03.31")))
+
+        if not body_placeholders or not values:
+            return
+        if len(body_placeholders) == 1:
+            self._replace_existing_shape_text(body_placeholders[0], "\n".join(values), color=self.settings.title_subhead_color)
+            return
+        for placeholder, value in zip(body_placeholders, values):
+            self._replace_existing_shape_text(placeholder, value, color=self.settings.title_subhead_color)
+
+    def _render_template_section(self, slide, data: dict, page_no: int) -> None:
+        self._set_title_placeholder_text(slide, data.get("title", "Section"))
+        body_placeholders = self._find_body_placeholders(slide)
+        if body_placeholders:
+            self._replace_existing_shape_text(
+                body_placeholders[0],
+                str(data.get("sectionNo", page_no or 1)),
+                color=self.settings.primary_color,
+                bold=True,
+                align=PP_ALIGN.CENTER,
+            )
+        self._set_placeholder_text(slide, PP_PLACEHOLDER.FOOTER, self.settings.footer_text or "Generated by PPTX Pattern Factory")
+        self._set_placeholder_text(slide, PP_PLACEHOLDER.SLIDE_NUMBER, str(page_no))
+
+    def _render_template_closing(self, slide, data: dict) -> None:
+        self._add_textbox(
+            slide,
+            Inches(0.8),
+            Inches(2.3),
+            Inches(11.8),
+            Inches(1.2),
+            [data.get("title", "Thank you")],
+            font_size=28,
+            color=self.settings.accent_color,
+            bold=True,
+        )
+        next_actions = data.get("next_actions") or data.get("items") or ["ご質問をお受けします"]
+        self._add_textbox(
+            slide,
+            Inches(0.8),
+            Inches(3.6),
+            Inches(8.0),
+            Inches(2.0),
+            [f"• {str(item)}" for item in next_actions],
+            font_size=16,
+            color=self.settings.accent_color,
+        )
+
     def _draw_panel(self, slide, x, y, w, h, title: str | None = None, header_fill: str | None = None) -> None:
         panel = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, x, y, w, h)
         panel.fill.solid()
@@ -683,6 +783,42 @@ class FixedPatternRenderer:
     def _clone_slide_shapes(self, source_slide, target_slide) -> None:
         for shape in source_slide.shapes:
             target_slide.shapes._spTree.insert_element_before(deepcopy(shape.element), "p:extLst")
+
+    def _remove_all_slides(self, prs: Presentation) -> None:
+        for idx in range(len(prs.slides) - 1, -1, -1):
+            relation_id = prs.slides._sldIdLst[idx].rId
+            prs.part.drop_rel(relation_id)
+            del prs.slides._sldIdLst[idx]
+
+    def _set_title_placeholder_text(self, slide, text: str, color: str | None = None, bold: bool | None = None) -> None:
+        title_shape = slide.shapes.title
+        if title_shape is None:
+            return
+        self._replace_existing_shape_text(title_shape, text, color=color, bold=bold)
+
+    def _set_placeholder_text(self, slide, placeholder_type, text: str) -> None:
+        if not text:
+            return
+        for placeholder in slide.placeholders:
+            if placeholder.placeholder_format.type == placeholder_type:
+                self._replace_existing_shape_text(placeholder, text)
+                return
+
+    def _find_body_placeholders(self, slide) -> list:
+        placeholders = []
+        for placeholder in slide.placeholders:
+            placeholder_type = placeholder.placeholder_format.type
+            if placeholder_type in {PP_PLACEHOLDER.BODY, PP_PLACEHOLDER.OBJECT}:
+                placeholders.append(placeholder)
+        return placeholders
+
+    def _resolve_template_path(self, value: str | None) -> Path | None:
+        if not value:
+            return None
+        candidate = Path(value)
+        if not candidate.exists():
+            raise FileNotFoundError(f"Base PPTX template not found: {candidate}")
+        return candidate
 
     def _replace_existing_shape_text(
         self,

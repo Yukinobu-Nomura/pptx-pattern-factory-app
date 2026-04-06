@@ -39,7 +39,9 @@ python -m pptx_pattern_factory.cli inspect-template .\assets\templates\ronten-is
 
 IBM 向けの見た目は、実テンプレートから抽出した `assets\themes\ibm-japan-2025.json` と
 `assets\branding\ibm-logo.png` を使って、Streamlit の `Built-in theme` から適用できます。
-この段階では **フォント・色・ロゴ・フッター** のみをテーマ化し、本文レイアウト自体は変えていません。
+IBM preset では `assets\templates\ibm-base-template.pptx` も参照し、
+**slide master / slide layout / theme / media を持つ deck を土台にして** 出力できます。
+その上で、pattern ごとの描画や `issueResults` のテンプレ複製を重ねる構成です。
 
 ## 重要な考え方
 

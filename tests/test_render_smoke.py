@@ -1,6 +1,7 @@
 from pathlib import Path
 
 from pptx import Presentation
+from pptx.enum.shapes import MSO_SHAPE_TYPE
 
 from pptx_pattern_factory.models import RenderSettings, load_slide_plan
 from pptx_pattern_factory.presets import get_builtin_presets
@@ -8,6 +9,18 @@ from pptx_pattern_factory.renderer import render_presentation
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+
+def _collect_texts(shapes):
+    texts = []
+    for shape in shapes:
+        if getattr(shape, "has_text_frame", False):
+            text = shape.text_frame.text.strip()
+            if text:
+                texts.append(text)
+        if shape.shape_type == MSO_SHAPE_TYPE.GROUP:
+            texts.extend(_collect_texts(shape.shapes))
+    return texts
 
 
 def test_render_sample_deck(tmp_path):
@@ -27,6 +40,12 @@ def test_render_ibm_theme_sample_deck(tmp_path):
     assert output.exists()
     prs = Presentation(str(output))
     assert len(prs.slides) == len(plan.slides)
+    assert len(prs.slide_layouts) == 56
+    assert len(prs.slide_masters) == 1
+    assert prs.slides[0].slide_layout.name == "Cover, plain"
+    assert prs.slides[1].slide_layout.name == "title, blank"
+    assert prs.slides[2].slide_layout.name == "divider (with section number)"
+    assert prs.slides[-1].slide_layout.name == "End slide"
 
 
 def test_render_issue_results_template_deck(tmp_path):
@@ -37,6 +56,7 @@ def test_render_issue_results_template_deck(tmp_path):
     assert output.exists()
     prs = Presentation(str(output))
     assert len(prs.slides) == 1
-    assert prs.slides[0].shapes[5].text == "論点と検討結果"
-    main_group = prs.slides[0].shapes[4]
-    assert main_group.shapes[10].shapes[1].text == "市場規模は十分か"
+    assert prs.slides[0].slide_layout.name == "白紙"
+    slide_texts = _collect_texts(prs.slides[0].shapes)
+    assert "論点と検討結果" in slide_texts
+    assert "市場規模は十分か" in slide_texts

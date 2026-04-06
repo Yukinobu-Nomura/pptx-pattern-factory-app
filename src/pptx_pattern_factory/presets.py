@@ -32,6 +32,7 @@ class PresetStore:
 def get_builtin_presets(project_root: Path) -> dict[str, dict]:
     theme_dir = project_root / "assets" / "themes"
     branding_dir = project_root / "assets" / "branding"
+    template_dir = project_root / "assets" / "templates"
     presets: dict[str, dict] = {}
 
     for theme_path in sorted(theme_dir.glob("*.json")):
@@ -40,10 +41,13 @@ def get_builtin_presets(project_root: Path) -> dict[str, dict]:
 
         header_logo_asset = raw.pop("header_logo_asset", None)
         closing_logo_asset = raw.pop("closing_logo_asset", None)
+        base_template_asset = raw.pop("base_template_asset", None)
         if header_logo_asset:
             raw["header_logo_path"] = str(branding_dir / header_logo_asset)
         if closing_logo_asset:
             raw["closing_logo_path"] = str(branding_dir / closing_logo_asset)
+        if base_template_asset:
+            raw["base_template_path"] = str(template_dir / base_template_asset)
 
         presets[name] = RenderSettings.model_validate(raw).model_dump()
 

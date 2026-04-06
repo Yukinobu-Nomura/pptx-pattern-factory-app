@@ -79,9 +79,21 @@ def settings_form() -> RenderSettings:
         section_bg_path = st.text_input("Section background path", stored.get("section_bg_path") or "")
         main_bg_path = st.text_input("Main background path", stored.get("main_bg_path") or "")
         closing_bg_path = st.text_input("Closing background path", stored.get("closing_bg_path") or "")
+        base_template_path = st.text_input("Base PPTX template path", stored.get("base_template_path") or "")
+        template_title_layout_index = st.number_input("Template title layout index", min_value=0, value=int(stored.get("template_title_layout_index", 2)))
+        template_section_layout_index = st.number_input("Template section layout index", min_value=0, value=int(stored.get("template_section_layout_index", 10)))
+        template_main_layout_index = st.number_input("Template main layout index", min_value=0, value=int(stored.get("template_main_layout_index", 16)))
+        template_closing_layout_index = st.number_input("Template closing layout index", min_value=0, value=int(stored.get("template_closing_layout_index", 20)))
+        template_canvas_layout_index = st.number_input("Template canvas layout index", min_value=0, value=int(stored.get("template_canvas_layout_index", 17)))
 
         settings = RenderSettings(
             theme_name=stored.get("theme_name", "custom"),
+            base_template_path=base_template_path or None,
+            template_title_layout_index=int(template_title_layout_index),
+            template_section_layout_index=int(template_section_layout_index),
+            template_main_layout_index=int(template_main_layout_index),
+            template_closing_layout_index=int(template_closing_layout_index),
+            template_canvas_layout_index=int(template_canvas_layout_index),
             primary_color=primary_color,
             secondary_color=secondary_color,
             accent_color=accent_color,

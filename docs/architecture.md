@@ -213,10 +213,21 @@ Gemini が返すのは文章ではなく、次のような構造化 JSON です�
 - font family
 - footer
 - ロゴ参照
+- base template 参照
+- layout index 対応
 
 が入っています。
 
 `presets.py` がそれを読み込み、`streamlit_app.py` で `Built-in theme` として選べるようにしています。
+
+現在の IBM preset では、
+
+- `assets\templates\ibm-base-template.pptx` を開く
+- 既存スライドを取り除く
+- その deck が持つ slide master / slide layouts / theme / media を残したまま
+- 各 `type` に応じた layout を選んで新規スライドを追加する
+
+という流れになっています。
 
 ### 4-4. 文字数制約はどこか
 
@@ -431,7 +442,9 @@ JSON の安全確認です。
 
 役割:
 
-- PowerPoint 新規生成
+- PowerPoint 生成
+- base template deck の読み込み
+- template deck からの全スライド削除と再構成
 - 固定レイアウト pattern の描画
 - theme 適用
 - `issueResults` のテンプレ複製描画
@@ -444,6 +457,7 @@ theme preset の読み込みと保存です。
 
 - `assets\themes\*.json` の読み込み
 - `assets\branding\*` のロゴ解決
+- `assets\templates\*.pptx` の base template 解決
 - ユーザー保存 preset の load/save/delete
 
 ### `src\pptx_pattern_factory\cli.py`
